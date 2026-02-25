@@ -1,0 +1,50 @@
+server:
+  port: 8080
+  # Включаем виртуальные потоки для Tomcat
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
+
+spring:
+  application:
+    name: virtual-threads-demo
+
+  # Включаем виртуальные потоки для Spring Boot 3.2+
+  threads:
+    virtual:
+      enabled: true
+
+# Настройки Actuator для метрик
+management:
+  endpoints:
+    web:
+      exposure:
+        # Открываем все эндпоинты actuator
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+
+  # Настройки метрик
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Логирование
+logging:
+  level:
+    root: INFO
+    uysnon.virtualthreads: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

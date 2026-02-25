@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.2'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'uysnon'
+version = '1.0.0'
+
+java {
+    // Java 21 требуется для виртуальных потоков
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot Starter Web для REST API
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Spring Boot Actuator для метрик
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // для @Timed аннотаций
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+
+    // Micrometer Prometheus Registry для экспорта метрик в формате Prometheus
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+
+    // Lombok для уменьшения boilerplate кода
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Тестирование
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Настройка JVM аргументов для запуска с виртуальными потоками
+bootRun {
+    jvmArgs = [
+            '--enable-preview',
+            '-Djdk.virtualThreadScheduler.parallelism=4',
+            '-Djdk.virtualThreadScheduler.maxPoolSize=256'
+    ]
+}
